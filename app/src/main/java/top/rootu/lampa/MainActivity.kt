@@ -649,7 +649,8 @@ class MainActivity : BaseActivity(),
                 "com.mxtech.intent.result.VIEW" ->
                     handleMxPlayerResult(intent, resultCode, videoUrl)
                 // VLC
-                "org.videolan.vlc.player.result" ->
+                "org.videolan.vlc.player.result",
+                "org.videolan.vlc.debug.player.result" ->
                     handleVlcPlayerResult(intent, resultCode, videoUrl)
                 // MPV
                 "is.xyz.mpv.MPVActivity.result",
@@ -2653,7 +2654,7 @@ class MainActivity : BaseActivity(),
                 )
             }
             // VLC
-            "org.videolan.vlc" -> {
+            "org.videolan.vlc", "org.videolan.vlc.debug" -> {
                 configureVlcIntent(
                     intent,
                     playerPackage,
@@ -3049,7 +3050,8 @@ class MainActivity : BaseActivity(),
             } else {
                 component = ComponentName(
                     playerPackage,
-                    "$playerPackage.gui.video.VideoPlayerActivity"
+                    // Preview changes the application ID, but keeps the same activity class.
+                    "org.videolan.vlc.gui.video.VideoPlayerActivity"
                 )
             }
             // Basic video info

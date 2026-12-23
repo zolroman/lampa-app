@@ -50,6 +50,7 @@ class AppListAdapter internal constructor(
     }
 
     private fun getItemLabel(position: Int): String {
+        if (getItem(position).activityInfo.packageName == "org.videolan.vlc.debug") return "VLC Preview"
         val loadLabel = getItem(position).loadLabel(pm)
         var label = ""
         if (loadLabel == null || loadLabel.toString().also { label = it }.isEmpty()) {
