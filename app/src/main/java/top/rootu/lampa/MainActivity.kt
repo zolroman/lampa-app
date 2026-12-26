@@ -154,6 +154,7 @@ class MainActivity : BaseActivity(),
     private var isPlayerLaunching = false // suppress WebView pauseTimers while our external player is open
     private lateinit var loaderView: LottieAnimationView
     private lateinit var resultLauncher: ActivityResultLauncher<Intent>
+    private lateinit var novaLauncher: ActivityResultLauncher<Intent>
     private lateinit var speechLauncher: ActivityResultLauncher<Intent>
     private lateinit var progressIndicator: LinearProgressIndicator
     private lateinit var playerStateManager: PlayerStateManager
@@ -969,6 +970,19 @@ class MainActivity : BaseActivity(),
         speechLauncher =
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 handleSpeechResult(result)
+            }
+        // Nova uses the MX result action but omits end_by on manual exit.
+        // A separate launcher identifies Nova even after activity recreation.
+        novaLauncher =
+            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                val data = result.data
+                if (result.resultCode == RESULT_OK &&
+                    data?.action == "com.mxtech.intent.result.VIEW" &&
+                    !data.hasExtra("end_by")
+                ) {
+                    data.putExtra("end_by", "user")
+                }
+                handlePlayerResult(result)
             }
     }
 
@@ -3389,7 +3403,12 @@ class MainActivity : BaseActivity(),
                 // ...and with the timers alive, Lampa would start its screensaver mid-playback.
                 setLampaScreensaver(false)
             }
-            resultLauncher.launch(intent)
+            if (intent.`package` == "org.courville.nova") {
+                intent.putExtra("return_result", true)
+                novaLauncher.launch(intent)
+            } else {
+                resultLauncher.launch(intent)
+            }
         } catch (e: Exception) {
             endPlayerSession() // no player launched -> onPause won't be a player launch
             logDebug("Failed to launch player: ${e.message}")
